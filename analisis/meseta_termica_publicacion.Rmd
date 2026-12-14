@@ -1,0 +1,1283 @@
+---
+title: "Estudio de la meseta térmica de un motor eléctrico"
+author: "Ana Gundermann"
+lang: es
+output:
+  html_document:
+    self_contained: true
+    theme: null
+    toc: false
+    number_sections: true
+    fig_caption: true
+    mathjax: null
+    pandoc_args: ["--mathml"]
+params:
+  archivo_datos: "../datos/measures_v2.csv"
+---
+
+<style>
+
+:root{--ink:#243347;--muted:#58677a;--blue:#2251a1;--rule:#dce4ee;--wash:#f3f7fb;--paper:#fff;--accent:#997039}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font-family: "Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.72}a{color:var(--blue);text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px}a:hover{color:#173b78}button{font:inherit}.top{border-bottom:1px solid var(--rule);background:white}.top-inner{max-width:1230px;margin:auto;padding:19px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px}.top a{text-decoration:none;font-weight:600}.top .subject{color:var(--muted);font-size:13px}.shell{max-width:1230px;margin:auto;padding:44px 32px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:60px;align-items:start}aside{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;padding:4px 14px 12px 0}aside h2{font-size:14px;margin:0 0 12px;color:var(--ink);font-weight:650}nav a{display:flex;gap:12px;padding:7px 8px;text-decoration:none;font-size:13px;line-height:1.45;border-left:2px solid transparent;color:var(--muted)}nav a span{font-variant-numeric:tabular-nums;font-size:11px;color:#7890ae;padding-top:1px}nav a:hover,nav a.current{border-color:var(--blue);background:var(--wash);color:var(--blue)}main{min-width:0;max-width:900px}.hero{padding:8px 0 36px;border-bottom:1px solid var(--rule)}.kicker{font-size:13px;font-weight:600;color:var(--blue);margin-bottom:16px}.hero h1{font-size:clamp(34px,4.2vw,56px);font-weight:650;letter-spacing:-.04em;line-height:1.08;margin:0 0 20px;color:#173768}.byline{font-size:15px;color:var(--muted);margin:0 0 24px}.lede{font-size:19px;line-height:1.6;max-width:760px;margin:0 0 32px}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;background:var(--wash);padding:22px 24px;border-top:2px solid #9fb9dd}.facts div{padding:0 10px 0 0}.facts div+div{border-left:1px solid #d6e1ef;padding-left:20px}.facts strong{font-size:26px;font-weight:650;display:block;color:var(--blue);line-height:1.25;font-variant-numeric:tabular-nums}.facts small{color:var(--muted);font-size:13px}.summary{margin:26px 0 0;font-size:15px;color:var(--muted)}.section.level1{margin:52px 0 0;padding-top:5px}.section.level1>h1{font-size:29px;line-height:1.25;font-weight:650;letter-spacing:-.025em;color:#173768;border-bottom:1px solid var(--rule);padding-bottom:13px;margin:0 0 23px}.section h2{font-size:21px;line-height:1.35;font-weight:650;margin:32px 0 12px;color:#284b78}.section h3{font-size:17px;margin:22px 0 10px;line-height:1.4;color:var(--ink)}.header-section-number{font-size:.73em;color:#6481a7;font-weight:500;margin-right:8px;white-space:nowrap}.section p{margin:12px 0 18px;overflow-wrap:anywhere}.section ul{padding-left:23px;margin:12px 0 22px}.section li{padding:3px 0}.table-wrap{max-width:100%;overflow-x:auto;margin:28px auto;outline-offset:4px}table{width:auto;min-width:56%;max-width:100%;margin:0 auto;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}caption{text-align:left;font-size:14px;font-weight:600;color:var(--blue);caption-side:top;padding:0 0 11px}th,td{padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}th{background:#eaf1f9;font-weight:650;text-align:left;color:#254568}th[align=right],td[align=right]{text-align:right;white-space:nowrap}tbody tr:nth-child(even){background:#f8fafd}td a{overflow-wrap:anywhere}figure{margin:30px auto 34px;text-align:center;max-width:820px;padding:12px 12px 0;border:1px solid #e4eaf1;background:#fff}figure img{display:block;width:100%;height:auto;margin:auto;max-width:100%;object-fit:contain}figcaption{border-top:1px solid #e4eaf1;padding:13px 10px;color:var(--muted);font-size:13px;text-align:center;line-height:1.5}math{font-size:1.06em}math[display=block]{margin:0 auto;overflow:visible;max-width:none}code{font: .9em Consolas,monospace;background:#f0f4f8;padding:1px 4px;border-radius:3px}footer{border-top:1px solid var(--rule);margin-top:52px;padding-top:22px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:15px}#bibliografía p{font-size:14px} .mobile-index{display:none}
+@media(max-width:900px){.shell{grid-template-columns:180px minmax(0,1fr);gap:26px;padding:30px 22px 50px}.top-inner{padding:15px 22px}.hero h1{font-size:43px}}
+@media(max-width:680px){.shell{display:block;padding:24px 20px 45px}aside{display:none}.mobile-index{display:block;margin:0 0 24px;background:var(--wash);padding:10px 14px}.mobile-index summary{cursor:pointer;font-size:14px;font-weight:600}.mobile-index nav{padding-top:10px}.top .subject{display:none}.hero h1{font-size:36px}.lede{font-size:17px}.facts{gap:8px;padding:15px 12px}.facts div+div{padding-left:10px}.facts strong{font-size:21px}.facts small{font-size:12px}.section.level1>h1{font-size:25px}.section h2{font-size:20px}figure{padding:5px 5px 0;margin:22px auto}th,td{padding:9px 10px}table{font-size:13px;min-width:100%}.section.level1{margin-top:42px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{aside,.top,.mobile-index,footer{display:none}.shell{display:block;padding:0}main{max-width:none}figure,table{break-inside:avoid}.section.level1>h1{break-after:avoid}}
+
+/* R Markdown: contenedor y compatibilidad con la salida de Pandoc. */
+body{padding:0!important}body>.main-container,.main-container{width:100%!important;max-width:none!important;padding:0!important;margin:0!important}#header{padding:30px;max-width:900px;margin:auto}body.publication-ready #header{display:none}main img{max-width:100%;height:auto}main .figure{margin:30px auto 34px;text-align:center;max-width:820px;padding:12px 12px 0;border:1px solid #e4eaf1;background:#fff}main .figure img{display:block;margin:0 auto;width:100%;height:auto}main .figure .caption{border-top:1px solid #e4eaf1;margin:0;padding:13px 10px;color:var(--muted);font-size:13px;text-align:center;line-height:1.5}main hr{border:0;border-top:1px solid var(--rule);margin:28px 0}main table{width:auto}main table caption{color:var(--blue)}.section.level1>h1,.section h2,.section h3{scroll-margin-top:24px}main pre{white-space:pre-wrap;overflow-wrap:anywhere}main .section{min-width:0}main .section h1{overflow-wrap:anywhere}main .section p{overflow-wrap:break-word}main td{overflow-wrap:anywhere}main .table-wrap:focus-visible{outline:2px solid var(--blue)}@media(max-width:680px){main .figure{padding:5px 5px 0;margin:22px auto}main .table-wrap table{min-width:100%}main .table-wrap table td[align=right]{white-space:nowrap}}
+
+
+/* MathML: cada ecuación usa su altura natural, sin contenedores de scroll. */
+main .equation-block, main .math.display:not(math) {
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin:20px auto 24px;
+  padding:16px 8px;
+  text-align:center;
+  overflow:visible !important;
+  height:auto !important;
+  max-height:none !important;
+}
+main math, main math * {
+  overflow:visible !important;
+  scrollbar-width:none;
+}
+main math[display="block"] {
+  width:max-content;
+  max-width:none !important;
+  max-height:none !important;
+  height:auto !important;
+  margin:0 auto !important;
+}
+main p.equation-parent {overflow:visible !important; height:auto !important; max-height:none !important;}
+/* La portada personalizada reemplaza el bloque de título generado por Pandoc. */
+body.publication-ready #title-block-header,
+body.publication-ready #header,
+body.publication-ready .title-block-header {display:none !important;}
+@media(max-width:680px){
+  main .equation-block, main .math.display:not(math){padding:16px 4px;margin:16px auto 20px;}
+}
+
+
+/* Barras de desplazamiento discretas y un índice que se adapta a la altura. */
+html, .shell > aside, main .table-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: #aebdce #f8fafc;
+}
+html::-webkit-scrollbar, .shell > aside::-webkit-scrollbar,
+main .table-wrap::-webkit-scrollbar {width:6px;height:6px;}
+html::-webkit-scrollbar-track, .shell > aside::-webkit-scrollbar-track,
+main .table-wrap::-webkit-scrollbar-track {background:#f8fafc;}
+html::-webkit-scrollbar-thumb, .shell > aside::-webkit-scrollbar-thumb,
+main .table-wrap::-webkit-scrollbar-thumb {background:#aebdce;border-radius:8px;}
+html::-webkit-scrollbar-thumb:hover, .shell > aside::-webkit-scrollbar-thumb:hover,
+main .table-wrap::-webkit-scrollbar-thumb:hover {background:#7f95b0;}
+html::-webkit-scrollbar-button, .shell > aside::-webkit-scrollbar-button,
+main .table-wrap::-webkit-scrollbar-button {display:none;width:0;height:0;}
+@media(min-width:681px){
+  .shell > aside {overflow-y:auto;overflow-x:hidden;scrollbar-color:transparent transparent;}
+  .shell > aside::-webkit-scrollbar-track,
+  .shell > aside::-webkit-scrollbar-thumb {background:transparent;}
+  .shell > aside:hover, .shell > aside:focus-within {
+    scrollbar-color:#aebdce transparent;
+  }
+  .shell > aside:hover::-webkit-scrollbar-thumb,
+  .shell > aside:focus-within::-webkit-scrollbar-thumb {background:#aebdce;}
+  .shell > aside nav a {padding-block:clamp(3px, calc((100vh - 430px) / 30), 7px);}
+  .shell > aside h2 {margin-bottom:clamp(6px, 1.6vh, 12px);}
+  .shell > aside.index-fits {overflow:visible;max-height:none;}
+}
+/* Las ecuaciones no son superficies desplazables. Incluye motores WebKit antiguos. */
+main .equation-block, main .math.display, main p.equation-parent,
+main math, main math * {overflow:visible !important;scrollbar-width:none !important;-ms-overflow-style:none;}
+main .equation-block::-webkit-scrollbar, main .math.display::-webkit-scrollbar,
+main p.equation-parent::-webkit-scrollbar, main math::-webkit-scrollbar,
+main math *::-webkit-scrollbar {display:none !important;width:0 !important;height:0 !important;}
+
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 5,
+  fig.align = "center",
+  out.width = "100%",
+  dpi = 160
+)
+```
+
+```{r librerias, include=FALSE}
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(forecast)
+library(tseries)
+library(zoo)
+library(tidyr)
+library(knitr)
+
+theme_set(theme_minimal(base_size = 12) + theme(
+  plot.title = element_text(face = "bold", colour = "#243B70"),
+  panel.grid.minor = element_blank(), legend.position = "bottom"
+))
+par(mar = c(4.2,4.5,2.5,1), col.axis = "#46556A", col.lab = "#263649")
+```
+# Introducción
+
+Este estudio aborda la identificación retrospectiva del régimen térmico estable de un motor eléctrico y la modelación estadística de sus fluctuaciones. La detección se realiza sobre un perfil experimental completo, no en tiempo real.
+
+La temperatura del bobinado (`stator_winding`) es una variable relevante para describir el comportamiento térmico de un motor eléctrico durante su funcionamiento.
+
+En este trabajo se estudia su evolución temporal durante el régimen permanente del motor, utilizando datos reales obtenidos desde un banco de pruebas disponible en Kaggle.
+
+El objetivo es evaluar si un modelo ARMA permite representar adecuadamente esta serie temporal y generar predicciones de corto plazo.
+
+#  Objetivos
+
+## Objetivo general
+
+Evaluar la factibilidad de modelar la evolución temporal de la temperatura del bobinado de un motor eléctrico mediante un modelo ARMA, utilizando datos reales.
+
+## Objetivos específicos
+
+- Analizar la evolución temporal de la temperatura durante el régimen permanente del motor.
+- Verificar la estacionariedad de la serie de tiempo.
+- Proponer y comparar modelos ARMA candidatos mediante ACF, PACF y AIC.
+- Examinar el ajuste mediante el análisis de residuos y comparar la capacidad predictiva con un método de persistencia.
+
+
+#  Base de datos
+
+Se utilizó el conjunto de datos **Electric Motor Temperature**, disponible en Kaggle. La base contiene mediciones obtenidas desde un banco de pruebas de motores eléctricos bajo distintas condiciones de funcionamiento.
+
+La variable principal utilizada fue `stator_winding`, correspondiente a la temperatura del bobinado del estator. Además, se utilizó `torque` como variable auxiliar para identificar el inicio del enfriamiento.
+
+```{r carga-datos}
+if (!file.exists(params$archivo_datos)) stop("No se encuentra measures_v2.csv. Revise params$archivo_datos.")
+datos <- read_csv(params$archivo_datos, show_col_types = FALSE)
+stopifnot(all(c("profile_id", "stator_winding", "torque") %in% names(datos)))
+
+perfil13 <- datos %>% 
+  filter(profile_id == 13)
+```
+
+```{r tabla-base}
+resumen_base <- data.frame(
+  Caracteristica = c("Fuente",
+                     "Observaciones totales",
+                     "Número de variables",
+                     "Número de perfiles",
+                     "Perfil seleccionado",
+                     "Observaciones del perfil 13",
+                     "Variable principal",
+                     "Variable auxiliar"),
+  Valor = c("https://www.kaggle.com/datasets/wkirgsn/electric-motor-temperature",
+            nrow(datos),
+            ncol(datos),
+            length(unique(datos$profile_id)),
+            13,
+            nrow(perfil13),
+            "stator_winding",
+            "torque")
+)
+
+kable(resumen_base)
+```
+## Preparación de la serie de tiempo
+
+En esta etapa se seleccionó el tramo correspondiente al régimen térmico estable del motor. Para ello se utilizaron dos variables:
+
+- `torque`: para detectar el fin de carga.
+- `stator_winding`: para detectar el inicio del régimen estable.
+
+Primero se identificó el instante en que el torque cae a valores cercanos a cero. Este punto marca el fin de carga del motor.
+
+## Detección automática del fin de la carga
+
+Con el objetivo de identificar automáticamente el instante en que el motor deja de operar bajo carga, se utilizó la serie temporal del torque. Sea
+
+\[
+\tau_t,\qquad t=1,\ldots,n,
+\]
+
+el torque medido en el instante \(t\), donde \(n\) representa el número total de observaciones.
+
+Como el período de funcionamiento bajo carga se encuentra en la primera parte del experimento, la búsqueda se restringió a la segunda mitad de la serie. Se define
+
+\[
+m=\left\lfloor\frac{n}{2}\right\rfloor.
+\]
+
+Posteriormente se fija un umbral
+
+\[
+\tau_0=5,
+\]
+
+considerando que valores absolutos inferiores a dicho umbral indican que el motor prácticamente ha dejado de transmitir torque.
+
+El instante correspondiente al fin de la carga se define como
+
+\[
+t_f=
+\min\left\{
+t\ge m:\;
+|\tau_t|<\tau_0
+\right\},
+\]
+
+es decir, el primer instante de la segunda mitad de la serie cuyo valor absoluto del torque es inferior al umbral establecido.
+
+Una vez determinado \(t_f\), este índice se utiliza como referencia para separar automáticamente la etapa de funcionamiento bajo carga de la etapa de enfriamiento del motor.
+
+En el siguiente gráfico se muestra la serie temporal del torque y el instante detectado como término de la carga.
+
+```{r preparacion-torque, echo=FALSE, message=FALSE, warning=FALSE, fig.cap="Figura 1. Detección del fin de carga mediante torque."}
+serie_temp <- perfil13$stator_winding
+frecuencia_hz <- 2
+n_muestras <- length(serie_temp)
+
+umbral_torque <- 5
+mitad <- floor(n_muestras / 2)
+stopifnot(n_muestras >= 1200, all(is.finite(serie_temp)), all(is.finite(perfil13$torque)))
+
+candidatos_fin <- which(abs(perfil13$torque[mitad:n_muestras]) < umbral_torque)
+if (!length(candidatos_fin)) stop("No se detectó el fin de carga")
+idx_fin_carga <- mitad + candidatos_fin[1] - 1L
+
+plot(
+  perfil13$torque,
+  type = "l",
+  main = "Detección del fin de carga mediante torque",
+  xlab = "Muestra",
+  ylab = "Torque"
+)
+
+abline(
+  v = idx_fin_carga,
+  col = "blue",
+  lwd = 2,
+  lty = 2
+)
+
+points(
+  idx_fin_carga,
+  perfil13$torque[idx_fin_carga],
+  col = "blue",
+  pch = 19,
+  cex = 1
+)
+```
+
+
+## Detección automática del régimen térmico estable
+
+Una vez identificado el instante correspondiente al fin de la carga, se determinó automáticamente el inicio del régimen térmico estable utilizando la evolución temporal de la temperatura del bobinado.
+
+Sea
+
+\[
+T_t,\qquad t=1,\ldots,n,
+\]
+
+la temperatura del estator medida en el instante \(t\).
+
+En primer lugar, se estimó la temperatura inicial del motor como el promedio de los primeros 60 segundos del experimento,
+
+\[
+T_{\mathrm{ini}}
+=
+\frac{1}{N_{\mathrm{ini}}}
+\sum_{t=1}^{N_{\mathrm{ini}}}T_t,
+\]
+
+donde \(N_{\mathrm{ini}}=60f_s\) y \(f_s=2\,\mathrm{Hz}\).
+
+Posteriormente, se estimó la temperatura de referencia inmediatamente antes del término de la carga mediante el promedio de los últimos cinco minutos previos al instante \(t_f\),
+
+\[
+T_{\mathrm{ref}}
+=
+\frac{1}{N_{\mathrm{ref}}}
+\sum_{t=t_f-N_{\mathrm{ref}}+1}^{t_f}T_t,
+\]
+
+donde
+
+\[
+N_{\mathrm{ref}}=300f_s.
+\]
+
+El incremento total de temperatura se define como
+
+\[
+\Delta T
+=
+T_{\mathrm{ref}}
+-
+T_{\mathrm{ini}}.
+\]
+
+A continuación se fijó un umbral correspondiente al 99\% del incremento térmico observado,
+
+\[
+T_{\mathrm{umbral}}
+=
+T_{\mathrm{ini}}
++
+0.99\,\Delta T.
+\]
+
+Con el propósito de reducir el efecto de pequeñas fluctuaciones, se calculó una media móvil de cinco minutos,
+
+\[
+M_t
+=
+\frac{1}{N_w}
+\sum_{k=0}^{N_w-1}
+T_{t+k},
+\]
+
+donde \(N_w=300f_s\).
+
+Finalmente, el inicio de la meseta térmica se definió como el primer instante anterior al fin de la carga cuya media móvil supera el umbral establecido,
+
+\[
+t_m
+=
+\min
+\left\{
+t+N_w-1\le t_f:
+M_t
+\ge
+T_{\mathrm{umbral}}
+\right\}.
+\]
+
+La región comprendida entre \(t_m\) y \(t_f\) corresponde al régimen térmico estable utilizado posteriormente para el ajuste del modelo ARMA.
+
+En el siguiente gráfico se muestra la temperatura del estator, el umbral utilizado y los instantes detectados como inicio de la meseta y fin de la carga.
+
+```{r preparacion-meseta, echo=FALSE, message=FALSE, warning=FALSE, fig.cap="Figura 2. Identificación del régimen térmico estable."}
+ventana_ini <- 60 * frecuencia_hz
+
+temp_ini <- mean(
+  serie_temp[1:ventana_ini],
+  na.rm = TRUE
+)
+
+min_ref <- 5
+ventana_ref <- min_ref * 60 * frecuencia_hz
+
+inicio_ref <- idx_fin_carga - ventana_ref + 1
+fin_ref <- idx_fin_carga
+
+temp_ref <- mean(
+  serie_temp[inicio_ref:fin_ref],
+  na.rm = TRUE
+)
+
+aumento_total <- temp_ref - temp_ini
+porcentaje_meseta <- 0.99
+
+temp_umbral <- temp_ini +
+  porcentaje_meseta * aumento_total
+
+min_ventana <- 5
+ventana <- min_ventana * 60 * frecuencia_hz
+
+media_movil <- rollmean(
+  serie_temp,
+  k = ventana,
+  fill = NA,
+  align = "left"
+)
+
+idx_inicio_meseta <- which(
+  media_movil >= temp_umbral &
+    seq_along(media_movil) + ventana - 1L <= idx_fin_carga
+)[1]
+
+if (is.na(idx_inicio_meseta)) stop("No se detectó la meseta con los umbrales definidos")
+meseta <- serie_temp[idx_inicio_meseta:idx_fin_carga]
+
+df_temp <- data.frame(t_h = (seq_along(serie_temp)-1)/frecuencia_hz/3600, temperatura = serie_temp)
+ggplot(df_temp, aes(t_h, temperatura)) +
+  annotate("rect", xmin=(idx_inicio_meseta-1)/frecuencia_hz/3600,
+           xmax=(idx_fin_carga-1)/frecuencia_hz/3600, ymin=-Inf, ymax=Inf,
+           fill="#DDE8F9", alpha=.65) +
+  geom_line(colour="#243B70", linewidth=.45) +
+  geom_vline(xintercept=c(idx_inicio_meseta-1,idx_fin_carga-1)/frecuencia_hz/3600,
+             colour="#315DC1", linetype="dashed", linewidth=.55) +
+  geom_hline(yintercept=temp_umbral, colour="#A56D2E", linetype="dotted") +
+  labs(title="Identificación del régimen térmico estable",
+       subtitle="Perfil 13 · zona sombreada: meseta seleccionada",
+       x="Tiempo desde inicio (h)", y="Temperatura del bobinado (°C)",
+       caption="Línea horizontal: umbral del 99 % del incremento térmico.")
+```
+
+Finalmente, se extrajo la meseta térmica comprendida entre el inicio del régimen estable y el fin de carga. Este tramo será utilizado para el análisis de series de tiempo.
+
+```{r grafico-meseta, echo=FALSE, message=FALSE, warning=FALSE, fig.cap="Figura 3. Meseta térmica detectada."}
+ggplot(data.frame(t_min=(seq_along(meseta)-1)/frecuencia_hz/60, temperatura=meseta),
+       aes(t_min, temperatura)) +
+  geom_line(colour="#2348B2", linewidth=.35) +
+  labs(title="Fluctuaciones en la meseta térmica", x="Tiempo desde inicio de meseta (min)",
+       y="Temperatura del bobinado (°C)")
+```
+
+```{r tabla-preparacion, echo=FALSE}
+tabla_preparacion <- data.frame(
+  Paso = 1:7,
+  Procedimiento = c(
+    "Selección del Profile 13 para el análisis.",
+    "Uso de la serie original registrada a 2 Hz.",
+    "Detección del fin de carga mediante torque.",
+    "Estimación de la temperatura inicial con el primer minuto.",
+    "Estimación de la temperatura de referencia con los últimos 5 minutos antes del fin de carga.",
+    "Detección del inicio del régimen estable cuando la media móvil alcanza el 99% del aumento total.",
+    "Extracción de la meseta térmica para el análisis."
+  )
+)
+
+knitr::kable(
+  tabla_preparacion,
+  caption = "Resumen del procedimiento de preparación de la serie."
+)
+```
+
+```{r resumen-meseta, echo=FALSE}
+
+duracion_seg <- (length(meseta) - 1L) / frecuencia_hz
+
+tabla_meseta <- data.frame(
+  Caracteristica = c(
+    "Inicio de la meseta",
+    "Fin de la meseta",
+    "Número de observaciones",
+    "Frecuencia de muestreo",
+    "Duración",
+    "Temperatura mínima (°C)",
+    "Temperatura máxima (°C)",
+    "Rango térmico (°C)"
+  ),
+  Valor = c(
+    idx_inicio_meseta,
+    idx_fin_carga,
+    length(meseta),
+    "2 Hz (1 dato cada 0.5 s)",
+    sprintf("%.1f s", duracion_seg),
+    round(min(meseta), 3),
+    round(max(meseta), 3),
+    round(diff(range(meseta)),3)
+  )
+)
+
+knitr::kable(
+  tabla_meseta,
+  caption = "Características de la meseta térmica seleccionada."
+)
+```
+
+# Estudio de la estacionariedad
+
+La serie correspondiente al régimen térmico estable fue analizada mediante el test Dickey-Fuller aumentado (ADF), con el propósito de verificar si presenta evidencia estadística de estacionariedad.
+
+Hipótesis del test:
+
+- **H₀:** La serie presenta una raíz unitaria.
+- **H₁:** La serie es estacionaria bajo la especificación del test.
+
+```{r adf}
+resultado_adf <- adf.test(meseta)
+```
+
+```{r tabla-adf}
+tabla_adf <- data.frame(
+  Estadistico = round(resultado_adf$statistic,4),
+  `p-value` = resultado_adf$p.value
+)
+
+knitr::kable(
+  tabla_adf,
+  caption = "Resultados del test Dickey-Fuller aumentado."
+)
+```
+
+### Conclusión
+
+`r if (resultado_adf$p.value < .05) "Se rechaza la hipótesis de raíz unitaria al 5 %. El resultado aporta evidencia compatible con estacionariedad." else "No se rechaza la hipótesis de raíz unitaria; debe revisarse la estacionariedad antes del ajuste."`
+
+# Dependencia temporal a 2 Hz
+
+## Funciones ACF y PACF
+
+Con el fin de estudiar la estructura temporal de la serie estacionaria, se analizaron las funciones de autocorrelación (ACF) y autocorrelación parcial (PACF) correspondientes a la meseta térmica.
+
+```{r acf-pacf, fig.cap="Figura 4. Funciones ACF y PACF de la meseta térmica."}
+par(mfrow = c(1,2))
+
+acf(
+  meseta,
+  main = "ACF"
+)
+
+pacf(
+  meseta,
+  main = "PACF"
+)
+
+par(mfrow = c(1,1))
+```
+
+---
+
+### Interpretación
+
+| Función | Observación | Interpretación |
+|:--------|:------------|:---------------|
+| ACF | Decae lentamente y mantiene autocorrelaciones elevadas en numerosos retardos. | Existe una fuerte dependencia entre observaciones consecutivas. |
+| PACF | Presenta varios retardos significativos sin un corte claramente definido. | La identificación visual del orden autorregresivo resulta ambigua. |
+
+### Interpretación de ACF y PACF
+
+La **función de autocorrelación (ACF)** presenta un decaimiento gradual muy lento y mantiene valores elevados en un gran número de retardos. Esto indica una fuerte dependencia temporal entre observaciones consecutivas, comportamiento esperable debido a que la temperatura fue registrada con una frecuencia de **2 Hz** (una observación cada 0.5 segundos), mientras que la evolución térmica del motor ocurre a una escala temporal considerablemente más lenta.
+
+Por su parte, la función de autocorrelación parcial (PACF) presenta varios retardos significativos y no exhibe un corte claramente definido. En consecuencia, la identificación visual del orden autorregresivo resulta poco concluyente.
+
+En estas condiciones, la interpretación visual de ambos correlogramas resulta poco concluyente para seleccionar un modelo parsimonioso. Por esta razón, se decidió realizar un **submuestreo temporal**, conservando una observación cada **10 segundos**. Esta estrategia mantiene el comportamiento global de la serie, pero reduce la redundancia entre observaciones consecutivas, obteniendo correlogramas más informativos para la identificación del modelo.
+
+---
+
+# Submuestreo de la serie
+
+Con el propósito de obtener correlogramas más informativos para la identificación del modelo, se realizó un submuestreo temporal sobre la meseta térmica.
+
+Dado que la frecuencia original de adquisición fue de **2 Hz**, se conservó una observación cada **20 muestras**, equivalente a una observación cada **10 segundos**.
+
+```{r submuestreo, echo=FALSE}
+paso <- 20
+
+meseta_10s <- meseta[
+  seq(1, length(meseta), by = paso)
+]
+```
+
+```{r grafico-submuestreo, echo=FALSE, fig.cap="Figura 5. Comparación entre la serie original y la serie submuestreada."}
+par(mfrow = c(2,1))
+
+plot(
+  meseta,
+  type = "l",
+  main = "Meseta original (2 Hz)",
+  xlab = "Tiempo (0.5 s por muestra)",
+  ylab = "Temperatura"
+)
+
+plot(
+  meseta_10s,
+  type = "l",
+  main = "Meseta submuestreada (1 dato cada 10 s)",
+  xlab = "Tiempo (10 s por muestra)",
+  ylab = "Temperatura"
+)
+
+par(mfrow = c(1,1))
+```
+
+La serie submuestreada conserva el comportamiento general observado en la serie original, pero reduce el número de observaciones altamente correlacionadas, facilitando la interpretación de las funciones de autocorrelación y autocorrelación parcial.
+
+```{r resumen-submuestreo, echo=FALSE}
+
+tabla_submuestreo <- data.frame(
+  Característica = c(
+    "Observaciones originales",
+    "Observaciones submuestreadas",
+    "Frecuencia original",
+    "Frecuencia submuestreada"
+  ),
+  Valor = c(
+    length(meseta),
+    length(meseta_10s),
+    "2 Hz (1 dato cada 0.5 s)",
+    "1 dato cada 10 s"
+  )
+)
+
+knitr::kable(
+  tabla_submuestreo,
+  caption = "Resumen del submuestreo aplicado."
+)
+
+```
+
+
+
+# Verificación de la estacionariedad de la serie submuestreada
+
+Con el propósito de evaluar la presencia de una raíz unitaria en la serie submuestreada, se aplicó nuevamente el test Dickey-Fuller aumentado (ADF) sobre la serie submuestreada.
+
+Hipótesis del test:
+
+- **H₀:** La serie presenta una raíz unitaria.
+- **H₁:** La serie es estacionaria bajo la especificación del test.
+
+```{r adf-submuestreo, echo=FALSE}
+
+resultado_adf_10s <- adf.test(meseta_10s)
+
+```
+
+```{r tabla-adf-submuestreo, echo=FALSE}
+
+tabla_adf_10s <- data.frame(
+  Estadístico = round(resultado_adf_10s$statistic, 4),
+  `Valor-p` = resultado_adf_10s$p.value
+)
+
+knitr::kable(
+  tabla_adf_10s,
+  caption = "Resultados del test Dickey-Fuller aumentado para la serie submuestreada."
+)
+
+```
+
+### Conclusión
+
+`r if (resultado_adf_10s$p.value < .05) "Se rechaza la hipótesis de raíz unitaria en la serie submuestreada al 5 %." else "No se rechaza la hipótesis de raíz unitaria en la serie submuestreada; debe revisarse la especificación."` El ADF no comprueba por sí solo todas las propiedades de estacionariedad.
+
+# Identificación tras el submuestreo
+
+## Funciones ACF y PACF
+
+Una vez realizado el submuestreo y aplicado el contraste de raíz unitaria, se analizaron nuevamente las funciones de autocorrelación (ACF) y autocorrelación parcial (PACF), con el propósito de identificar modelos candidatos para describir la dependencia temporal de la serie.
+
+```{r acf-pacf-10s, echo=FALSE, fig.cap="Figura 6. Funciones ACF y PACF de la serie submuestreada."}
+par(mfrow = c(1,2))
+
+acf(
+  meseta_10s,
+  main = "ACF"
+)
+
+pacf(
+  meseta_10s,
+  main = "PACF"
+)
+
+par(mfrow = c(1,1))
+```
+
+## Interpretación
+
+| Función | Observación | Interpretación |
+|:--------|:------------|:---------------|
+| ACF | Decae gradualmente sin presentar un corte abrupto. | Hace menos plausible un modelo MA puro y sugiere una componente autorregresiva. |
+| PACF | Los primeros retardos son significativos y luego disminuyen considerablemente. | Sugiere un modelo autorregresivo de bajo orden. |
+
+La **ACF** presenta un decaimiento gradual, indicando que la dependencia temporal disminuye progresivamente conforme aumenta el retardo. Este comportamiento hace menos plausible un modelo de media móvil puro y sugiere la presencia de una componente autorregresiva.
+
+Por su parte, la **PACF** presenta retardos significativos principalmente en los primeros lags, observándose posteriormente una disminución importante. Este patrón es consistente con un proceso autorregresivo de bajo orden.
+
+Considerando conjuntamente ambos correlogramas, se seleccionaron diversos modelos ARMA de bajo orden como candidatos para representar la serie.
+
+# Ajuste de modelos candidatos
+
+## Modelos candidatos
+
+De acuerdo con la inspección de las funciones ACF y PACF, se ajustaron distintos modelos ARMA de bajo orden. La selección consideró tanto modelos puramente autorregresivos como modelos mixtos, con el objetivo de comparar diferentes estructuras de dependencia temporal.
+
+```{r modelos-candidatos, echo=FALSE}
+ajuste1 <- arima(meseta_10s, order = c(1,0,0))
+ajuste2 <- arima(meseta_10s, order = c(2,0,0))
+ajuste3 <- arima(meseta_10s, order = c(3,0,0))
+ajuste4 <- arima(meseta_10s, order = c(4,0,0))
+ajuste5 <- arima(meseta_10s, order = c(5,0,0))
+
+ajuste6 <- arima(meseta_10s, order = c(1,0,1))
+ajuste7 <- arima(meseta_10s, order = c(2,0,1))
+ajuste8 <- arima(meseta_10s, order = c(3,0,1))
+
+ajuste9 <- arima(meseta_10s, order = c(2,0,2))
+ajuste10 <- arima(meseta_10s, order = c(3,0,2))
+
+
+
+ajustes <- list(
+  "ARMA(1,0)" = ajuste1,
+  "ARMA(2,0)" = ajuste2,
+  "ARMA(3,0)" = ajuste3,
+  "ARMA(4,0)" = ajuste4,
+  "ARMA(5,0)" = ajuste5,
+  "ARMA(1,1)" = ajuste6,
+  "ARMA(2,1)" = ajuste7,
+  "ARMA(3,1)" = ajuste8,
+  "ARMA(2,2)" = ajuste9,
+  "ARMA(3,2)" = ajuste10
+)
+```
+
+## Significancia de los coeficientes
+
+La significancia estadística de los coeficientes de cada modelo se evaluó mediante el estadístico
+
+\[
+z = \frac{\widehat{\beta}}{SE(\widehat{\beta})}.
+\]
+
+Bajo una aproximación normal, se considera significativo un coeficiente cuando
+
+\[
+|z| > 1.96.
+\]
+
+```{r significancia-coeficientes, echo=FALSE}
+significancia_coeficientes <- function(modelo) {
+  coeficientes <- modelo$coef
+  errores <- sqrt(diag(modelo$var.coef))
+  z <- abs(coeficientes / errores)
+  significativo <- z > 1.96
+  
+  data.frame(
+    Coeficiente = names(coeficientes),
+    Estimacion = coeficientes,
+    Error_Estandar = errores,
+    Z = z,
+    Significativo = significativo
+  )
+}
+
+tablas_significancia <- lapply(
+  ajustes,
+  significancia_coeficientes
+)
+
+resumen_significancia <- data.frame(
+  Modelo = names(tablas_significancia),
+  Todos_significativos = sapply(
+    tablas_significancia,
+    function(tabla) all(tabla$Significativo)
+  )
+)
+
+knitr::kable(
+  resumen_significancia, row.names=FALSE,
+  caption = "Resumen de significancia de los coeficientes."
+)
+```
+
+La significancia individual se considera una señal complementaria, no una garantía de adecuación. También se examinan AIC y autocorrelación residual.
+
+## Comparación mediante AIC
+
+El criterio de información de Akaike (AIC) permite comparar modelos considerando simultáneamente la calidad del ajuste y la complejidad del modelo. Un AIC menor favorece un candidato, pero no demuestra adecuación residual ni superioridad predictiva.
+
+```{r comparacion-aic, echo=FALSE}
+comparacion_aic <- data.frame(
+  Modelo = names(ajustes),
+  AIC = sapply(ajustes, AIC)
+)
+
+comparacion_aic <- comparacion_aic[
+  order(comparacion_aic$AIC),
+]
+
+knitr::kable(
+  comparacion_aic, row.names=FALSE,
+  caption = "Comparación de modelos mediante AIC."
+)
+```
+
+## Diagnóstico comparativo de candidatos
+
+```{r diagnostico-candidatos}
+comparativa <- do.call(rbind, lapply(names(ajustes), function(nombre) {
+  mod <- ajustes[[nombre]]
+  k <- sum(grepl("^(ar|ma)[0-9]+$", names(coef(mod))))
+  res <- na.omit(residuals(mod))
+  p10 <- Box.test(res, lag=10, type="Ljung-Box", fitdf=k)$p.value
+  p20 <- Box.test(res, lag=20, type="Ljung-Box", fitdf=k)$p.value
+  data.frame(Modelo=nombre, AIC=AIC(mod), GL10=10-k, p10=p10, p20=p20,
+    Convergencia=if (is.null(mod$code)) NA_integer_ else mod$code)
+}))
+comparativa <- comparativa[order(comparativa$AIC), ]
+comparativa_imp <- comparativa
+comparativa_imp$p10 <- format.pval(comparativa_imp$p10, digits=4, eps=1e-8)
+comparativa_imp$p20 <- format.pval(comparativa_imp$p20, digits=4, eps=1e-8)
+kable(comparativa_imp, digits=5, row.names=FALSE, caption="Comparación descriptiva del ajuste y diagnóstico residual.")
+```
+
+La tabla permite detectar candidatos que requieren revisión. Los contrastes son exploratorios y no se consideran una prueba definitiva de superioridad predictiva.
+
+## Selección del modelo
+
+El modelo **ARMA(4,0)** se utiliza como referencia por su AIC competitivo y la significancia individual de sus coeficientes en el perfil estudiado.
+
+Aunque modelos de mayor orden o modelos mixtos pueden alcanzar valores de AIC cercanos, éstos incorporan una mayor cantidad de parámetros. En particular, el modelo **ARMA(5,0)** fue evaluado, pero no se seleccionó debido a que el quinto coeficiente autorregresivo no resultó significativo.
+
+`r if (all(comparativa$p10 < .05)) "Ninguno de los candidatos supera el contraste de Ljung–Box al retardo 10 con un nivel de significancia del 5 %. Por ello, el ARMA(4,0) se examina como modelo de referencia y no como un ajuste plenamente adecuado." else "La adecuación de los candidatos debe evaluarse conjuntamente con los diagnósticos residuales."`
+
+```{r modelo-seleccionado, echo=FALSE}
+modelo_final <- ajuste4
+
+```
+
+# Diagnóstico de residuos
+
+Un modelo ARMA adecuadamente ajustado debe producir residuos compatibles con **ruido blanco**, es decir, residuos sin autocorrelación, con media cercana a cero y varianza aproximadamente constante. Si los residuos presentan estructura temporal, el modelo no describe completamente la dinámica de la serie.
+
+## ACF y PACF de los residuos
+
+```{r acf-pacf-residuos, echo=FALSE, fig.cap="Figura 7. Funciones ACF y PACF de los residuos del modelo ARMA(4,0)."}
+
+par(mfrow = c(1,2))
+
+acf(
+  residuals(modelo_final),
+  main = "ACF de los residuos"
+)
+
+pacf(
+  residuals(modelo_final),
+  main = "PACF de los residuos"
+)
+
+par(mfrow = c(1,1))
+
+```
+
+La inspección gráfica se complementa con el diagnóstico conjunto de autocorrelación.
+
+## Diagnóstico del modelo
+
+El diagnóstico del modelo se realizó mediante la función `tsdiag`, la cual resume tres aspectos fundamentales del comportamiento de los residuos:
+
+- **Residuos estandarizados:** permiten verificar visualmente si los residuos fluctúan aleatoriamente alrededor de cero y si mantienen una varianza aproximadamente constante a lo largo del tiempo.
+
+- **Función ACF de los residuos:** permite comprobar si persiste autocorrelación después del ajuste del modelo. Idealmente, las autocorrelaciones deben encontrarse dentro de las bandas de confianza.
+
+- **Valores-p del test de Ljung-Box:** muestran el resultado del test para distintos retardos. Valores-p superiores a 0.05 indican que no existe evidencia suficiente para rechazar la hipótesis de ausencia de autocorrelación.
+
+
+```{r tsdiag-modelo, echo=FALSE, fig.cap="Figura 8. Diagnóstico del modelo ARMA(4,0)."}
+
+tsdiag(modelo_final, gof.lag=20)
+
+```
+
+El diagnóstico gráfico se complementa con el contraste de Ljung–Box ajustado por el número de parámetros estimados.
+
+## Test de Ljung-Box
+
+Para verificar formalmente la ausencia de autocorrelación en los residuos se aplicó el test de Ljung-Box.
+
+Hipótesis:
+
+- **H₀:** Los residuos no presentan autocorrelación.
+- **H₁:** Los residuos presentan autocorrelación.
+
+```{r ljung-box}
+res <- na.omit(residuals(modelo_final))
+retardos <- c(10L, 20L)
+fitdf <- 4L
+pruebas <- lapply(retardos, function(l) Box.test(res, lag=l, type="Ljung-Box", fitdf=fitdf))
+tabla_box <- data.frame(Retardo=retardos, GL=retardos-fitdf,
+  Q=sapply(pruebas, function(x) unname(x$statistic)),
+  p=sapply(pruebas, function(x) x$p.value))
+tabla_box$p <- format.pval(tabla_box$p, digits=4, eps=1e-8)
+kable(tabla_box, digits=5, caption="Ljung–Box ajustado por cuatro parámetros AR.")
+```
+
+La prueba principal se evalúa al retardo 10. `r if (pruebas[[1]]$p.value < .05) "Se rechaza la hipótesis de ausencia conjunta de autocorrelación al 5 %; persiste dependencia temporal en los residuos." else "No se rechaza la ausencia conjunta de autocorrelación al 5 %; esto no demuestra ruido blanco."` El retardo 20 es un diagnóstico complementario.
+
+## Normalidad de los residuos
+
+Además de estudiar la autocorrelación, se examina la distribución de los residuos mediante un histograma, un gráfico Q-Q y pruebas de normalidad.
+
+### Análisis gráfico
+
+```{r normalidad-graficos,echo=FALSE,fig.cap="Figura 9. Histograma y gráfico Q-Q de los residuos."}
+
+par(mfrow = c(1,2))
+
+hist(
+  residuals(modelo_final),
+  main = "Histograma",
+  xlab = "Residuo",
+  col = "lightblue"
+)
+
+qqnorm(
+  residuals(modelo_final),
+  main = "Gráfico Q-Q"
+)
+
+qqline(
+  residuals(modelo_final),
+  col = "red"
+)
+
+par(mfrow = c(1,1))
+
+```
+
+### Tests de normalidad
+
+Con el objetivo de evaluar la normalidad de los residuos del modelo, se aplicaron los tests de Shapiro-Wilk y Jarque-Bera.
+
+Hipótesis:
+
+- **H₀:** Los residuos siguen una distribución normal.
+- **H₁:** Los residuos no siguen una distribución normal.
+
+```{r shapiro, echo=FALSE}
+
+resultado_shapiro <- shapiro.test(
+  residuals(modelo_final)
+)
+
+```
+
+```{r jarque-bera, echo=FALSE}
+
+resultado_jb <- jarque.bera.test(
+  residuals(modelo_final)
+)
+
+```
+
+### Conclusión
+
+```{r tabla-normalidad}
+knitr::kable(data.frame(
+  Prueba = c("Shapiro–Wilk", "Jarque–Bera"),
+  Estadístico = c(unname(resultado_shapiro$statistic), unname(resultado_jb$statistic)),
+  `Valor-p` = c(resultado_shapiro$p.value, resultado_jb$p.value),
+  check.names = FALSE), digits = 5, caption = "Contrastes de normalidad de los residuos.")
+```
+
+`r if (resultado_shapiro$p.value >= .05 && resultado_jb$p.value < .05) "Shapiro–Wilk no permite rechazar la normalidad al 5 %, mientras que Jarque–Bera sí la rechaza. Los resultados son mixtos." else if (resultado_shapiro$p.value < .05 && resultado_jb$p.value < .05) "Ambas pruebas rechazan la normalidad al 5 %." else if (resultado_shapiro$p.value >= .05 && resultado_jb$p.value >= .05) "Ninguna prueba rechaza la normalidad al 5 %." else "Shapiro–Wilk rechaza la normalidad al 5 %, mientras que Jarque–Bera no la rechaza."` La ausencia de rechazo no demuestra normalidad.
+
+# Modelo ARMA(4,0)
+
+Se describe la estructura del modelo autorregresivo de orden cuatro empleado como referencia para la predicción de corto plazo.
+
+## Representación general
+
+Sea
+
+\[
+Y_t=X_t-\mu,
+\]
+
+donde \(\mu\) representa la media del proceso. Entonces, un modelo ARMA\((p,q)\) puede escribirse como
+
+\[
+Y_t
+=
+\sum_{i=1}^{p}\phi_iY_{t-i}
++
+\varepsilon_t
++
+\sum_{j=1}^{q}\theta_j\varepsilon_{t-j},
+\qquad
+\varepsilon_t\sim WN(0,\sigma^2).
+\]
+
+donde:
+
+- \(Y_t\) representa la serie centrada alrededor de la media;
+- \(\phi_i\) son los coeficientes autorregresivos;
+- \(\theta_j\) son los coeficientes de media móvil;
+- \(\varepsilon_t\) corresponde a un proceso de ruido blanco con media cero y varianza constante.
+
+Como el modelo seleccionado corresponde a un **ARMA(4,0)**, no posee componente de media móvil. En consecuencia,
+
+\[
+Y_t
+=
+\sum_{i=1}^{4}\phi_iY_{t-i}
++
+\varepsilon_t,
+\qquad
+\varepsilon_t\sim WN(0,\sigma^2).
+\]
+
+## Coeficientes estimados
+
+```{r coeficientes-modelo, echo=FALSE}
+coeficientes <- data.frame(
+  Parametro = names(modelo_final$coef),
+  Estimacion = round(modelo_final$coef, 5)
+)
+
+knitr::kable(
+  coeficientes, row.names=FALSE,
+  caption = "Coeficientes estimados del modelo ARMA(4,0)."
+)
+```
+
+## Modelo ajustado
+
+En el ajuste realizado con `arima()` de R para un modelo ARMA con \(d=0\), el término reportado como `intercept` corresponde al nivel medio estimado de la serie. Por lo tanto, la ecuación ajustada se escribe centrada alrededor de dicha media.
+
+```{r ecuacion-modelo, echo=FALSE, results='asis'}
+coef <- round(coef(modelo_final), 5)
+
+phi1 <- coef["ar1"]
+phi2 <- coef["ar2"]
+phi3 <- coef["ar3"]
+phi4 <- coef["ar4"]
+
+cat("$$\n")
+cat(
+  paste0(
+    "Y_t = ",
+    phi1, "Y_{t-1}",
+    ifelse(phi2 >= 0, " + ", " - "), abs(phi2), "Y_{t-2}",
+    ifelse(phi3 >= 0, " + ", " - "), abs(phi3), "Y_{t-3}",
+    ifelse(phi4 >= 0, " + ", " - "), abs(phi4), "Y_{t-4}",
+    " + \\varepsilon_t"
+  )
+)
+cat("\n$$")
+```
+
+donde \(Y_t=X_t-\mu\), con media estimada `r round(unname(coef(modelo_final)["intercept"]), 5)`.
+
+El modelo obtenido indica que la temperatura del estator fluctúa alrededor de una media estimada y que sus desviaciones respecto de esa media dependen linealmente de las cuatro observaciones anteriores.
+
+# Predicción
+
+Con el modelo de referencia **ARMA(4,0)** se realiza una predicción condicional de corto plazo sobre la serie submuestreada. El objetivo es proyectar el comportamiento esperado de la temperatura en el régimen térmico estable.
+
+```{r prediccion, echo=FALSE, message=FALSE, warning=FALSE}
+h <- 12
+
+prediccion <- forecast(
+  modelo_final,
+  h = h
+)
+
+```
+
+Como la serie fue submuestreada cada **10 segundos**, una predicción de \(h=12\) pasos corresponde a los siguientes **120 segundos**, es decir, aproximadamente **2 minutos**.
+
+```{r prediccion-forecast, echo=FALSE, fig.cap="Figura 10. Predicción de corto plazo mediante el modelo ARMA(4,0)."}
+pred <- forecast(ajuste4, h = 12)
+
+autoplot(pred, include=60) +
+  autolayer(
+    fitted(ajuste4),
+    series = "Ajuste"
+  ) +
+  ggtitle("Predicción de corto plazo - ARMA(4,0)") +
+  xlab("Índice de la serie (intervalos de 10 s)") +
+  ylab("Temperatura (°C)")
+```
+
+Para examinar con mayor claridad el horizonte de predicción, se presenta una ampliación centrada exclusivamente en los próximos **120 segundos**. Esta vista permite comparar el pronóstico puntual con los intervalos del **80 %** y **95 %**, así como con la temperatura media estimada del régimen estable.
+
+```{r prediccion-zoom, echo=FALSE, message=FALSE, warning=FALSE, fig.cap="Figura 11. Ampliación del horizonte de predicción para los próximos 120 segundos."}
+library(ggplot2)
+
+media_estimada <- as.numeric(coef(modelo_final)["intercept"])
+
+zoom_pred <- data.frame(
+  Horizonte = (1:h) * 10,
+  Pronostico = as.numeric(prediccion$mean),
+  LI_80 = as.numeric(prediccion$lower[,1]),
+  LS_80 = as.numeric(prediccion$upper[,1]),
+  LI_95 = as.numeric(prediccion$lower[,2]),
+  LS_95 = as.numeric(prediccion$upper[,2]),
+  Media = rep(media_estimada, h)
+)
+
+ggplot(zoom_pred, aes(x = Horizonte, y = Pronostico)) +
+  geom_ribbon(aes(ymin = LI_95, ymax = LS_95, fill = "Intervalo 95 %"), alpha = 0.22) +
+  geom_ribbon(aes(ymin = LI_80, ymax = LS_80, fill = "Intervalo 80 %"), alpha = 0.38) +
+  geom_line(color = "#244da8", linewidth = 1.2) +
+  geom_point(color = "#244da8", size = 2.1) +
+  geom_hline(aes(yintercept = Media, linetype = "Media estimada"), color = "#8a5b23", linewidth = 0.8) +
+  scale_fill_manual(values = c("Intervalo 95 %" = "#dfe7fb", "Intervalo 80 %" = "#9fb4e5")) +
+  scale_linetype_manual(values = c("Media estimada" = "dashed")) +
+  scale_x_continuous(breaks = c(10, 30, 60, 90, 120)) +
+  labs(
+    title = "Pronóstico condicional · ARMA(4,0)",
+    x = "Horizonte (segundos)",
+    y = "Temperatura del bobinado (°C)",
+    fill = NULL,
+    linetype = NULL
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.title = element_text(face = "bold", size = 20, color = "#111827"),
+    axis.title = element_text(color = "#111827"),
+    legend.position = "bottom",
+    legend.box = "horizontal",
+    panel.grid.minor = element_blank()
+  )
+```
+
+La ampliación muestra que el pronóstico permanece cercano a la media estimada del régimen estable, mientras que la incertidumbre aumenta suavemente a medida que se extiende el horizonte temporal. En este tramo, las diferencias entre pasos consecutivos son pequeñas y deben interpretarse en una escala de centésimas de grado Celsius.
+
+```{r tabla-prediccion, echo=FALSE}
+tabla_prediccion <- data.frame(
+  Paso = 1:h,
+  Tiempo = paste0((1:h) * 10, " s"),
+  Prediccion = round(as.numeric(prediccion$mean), 5),
+  LI_80 = round(as.numeric(prediccion$lower[,1]), 5),
+  LS_80 = round(as.numeric(prediccion$upper[,1]), 5),
+  LI_95 = round(as.numeric(prediccion$lower[,2]), 5),
+  LS_95 = round(as.numeric(prediccion$upper[,2]), 5)
+)
+
+knitr::kable(
+  tabla_prediccion,
+  caption = "Predicción de temperatura para los próximos 12 pasos."
+)
+```
+
+El pronóstico supone continuidad del régimen estable y no constituye por sí mismo una validación predictiva.
+
+# Evaluación predictiva
+
+Se reserva el último 20 % de la meseta submuestreada y se realizan pronósticos a 12 pasos en orígenes sucesivos no solapados. El AR(4) se reajusta únicamente con las observaciones disponibles hasta cada origen. Se compara con persistencia (última temperatura observada). La delimitación de la meseta utiliza información retrospectiva de todo el perfil, por lo que esta evaluación es interna al tramo seleccionado; no representa una validación prospectiva del detector.
+
+```{r validacion-temporal}
+n <- length(meseta_10s)
+corte <- floor(.8*n)
+stopifnot(corte >= 30, n-corte >= 12)
+origenes <- seq(corte, n-12, by=12)
+resultados <- do.call(rbind, lapply(origenes, function(o) {
+  entrenamiento <- meseta_10s[seq_len(o)]
+  real <- meseta_10s[o+seq_len(12)]
+  ajuste <- arima(entrenamiento, order=c(4,0,0))
+  pron <- forecast(ajuste, h=12, level=95)
+  data.frame(origen=o, paso=seq_len(12), real=real,
+    AR4=as.numeric(pron$mean), persistencia=tail(entrenamiento,1),
+    LI=as.numeric(pron$lower), LS=as.numeric(pron$upper))
+}))
+metricas <- function(x) c(MAE=mean(abs(x-resultados$real)), RMSE=sqrt(mean((x-resultados$real)^2)))
+kable(rbind(AR4=metricas(resultados$AR4), Persistencia=metricas(resultados$persistencia)), digits=5,
+      caption="Errores en la evaluación temporal interna (°C).")
+```
+
+Se evaluaron `r length(origenes)` orígenes de pronóstico, con 12 pasos por origen. La cobertura empírica del intervalo nominal del 95 % fue de `r sprintf("%.1f",100*mean(resultados$real >= resultados$LI & resultados$real <= resultados$LS))` %. Este resultado es descriptivo y no garantiza calibración fuera del tramo estudiado.
+
+```{r resumen-evaluacion, include=FALSE}
+mae_ar <- metricas(resultados$AR4)["MAE"]
+mae_per <- metricas(resultados$persistencia)["MAE"]
+rmse_ar <- metricas(resultados$AR4)["RMSE"]
+rmse_per <- metricas(resultados$persistencia)["RMSE"]
+```
+
+# Conclusiones y alcance
+
+El procedimiento permitió identificar un régimen térmico estable de `r format(length(meseta), big.mark=".", scientific=FALSE, trim=TRUE)` observaciones en el perfil 13. El submuestreo a 10 segundos produjo una serie de `r length(meseta_10s)` observaciones y facilitó la identificación de estructuras autorregresivas de bajo orden.
+
+El ARMA(4,0) permite construir pronósticos condicionales a dos minutos. `r if (pruebas[[1]]$p.value < .05) "Sin embargo, el contraste de Ljung–Box al retardo 10 indica dependencia residual." else "El contraste al retardo 10 no rechaza la ausencia conjunta de autocorrelación."` `r if (mae_ar > mae_per && rmse_ar > rmse_per) "En la evaluación temporal interna, el método de persistencia obtuvo menores errores MAE y RMSE que el ARMA(4,0)." else if (mae_ar < mae_per && rmse_ar < rmse_per) "En la evaluación temporal interna, el ARMA(4,0) obtuvo menores errores MAE y RMSE que la persistencia." else "La comparación de los errores no establece una ventaja uniforme de un método sobre el otro."`
+
+Los resultados corresponden a un único perfil y a una segmentación retrospectiva. No se demuestra capacidad de detección en tiempo real ni generalización a otros motores o condiciones de carga. Una extensión natural es estudiar la sensibilidad a los umbrales y contrastar modelos alternativos mediante validación prospectiva en otros perfiles.
+
+# Bibliografía
+
+- Box, G. E. P., Jenkins, G. M., & Reinsel, G. C. (2013). *Time Series Analysis: Forecasting and Control* (5th ed.). John Wiley & Sons.
+
+- Material docente del curso *Series de Tiempo*. Taller: Análisis Completo de Series de Tiempo con Modelos ARMA/ARIMA. Profesor Cristian Meza. Universidad de Valparaíso, 2026.
+
+- Material docente del curso *Series de Tiempo*. Taller: Identificación, Ajuste y Predicción de Modelos AR y MA. Profesor Cristian Meza. Universidad de Valparaíso, 2026.
+
+- IBM. (2024). *Downsampling*. https://www.ibm.com/think/topics/downsampling
+
+- Future Forecasting. (s.f.). *Temporal Aggregation*. https://www.future-forecasting.de/en/wiki/zeitliche_aggregation/
+
+
+```{r cabecera-publicacion, results='asis'}
+cat('<header class="hero" id="cabecera-publicacion">',
+    '<div class="kicker">Series de tiempo · Análisis de señales</div>',
+    '<h1>Estudio de la meseta térmica de un motor eléctrico</h1>',
+    '<p class="byline">Ana Gundermann · Universidad de Valparaíso · 2026</p>',
+    '<p class="lede">Identificación del régimen térmico estable a partir de señales experimentales, modelación autorregresiva y evaluación de pronósticos de corto plazo.</p>',
+    '<div class="facts"><div><strong>', format(length(meseta), big.mark=".", scientific=FALSE, trim=TRUE), '</strong><small>Observaciones en la meseta</small></div>',
+    '<div><strong>10 s</strong><small>Intervalo de submuestreo</small></div>',
+    '<div><strong>2 min</strong><small>Horizonte de predicción</small></div></div>',
+    '<p class="summary">El estudio contrasta diez modelos ARMA y examina el desempeño del ARMA(4,0) frente a una referencia de persistencia, utilizando el perfil experimental 13.</p></header>', sep="")
+```
+
+<script>
+(function(){
+  function montar(){
+    const sections=Array.from(document.querySelectorAll('.section.level1'));
+    if(!sections.length || document.querySelector('.shell')) return;
+    const parent=sections[0].parentNode;
+    const el=(tag,cls,html)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(html)x.innerHTML=html;return x;};
+    const top=el('header','top', '<div class="top-inner"><a href="https://anagundermann.github.io/">Ana Gundermann · Portafolio</a><span class="subject">Modelamiento estadístico</span></div>');
+    const shell=el('div','shell'), aside=el('aside',''), main=el('main','');
+    const nav=el('nav',''); nav.setAttribute('aria-label','Índice del estudio');
+    const names=['Introducción','Objetivos','Datos y detección','Estacionariedad','Dependencia a 2 Hz','Submuestreo','Estacionariedad a 10 s','Identificación del modelo','Modelos candidatos','Diagnóstico residual','Modelo ARMA(4,0)','Pronóstico','Evaluación predictiva','Conclusiones','Bibliografía'];
+    sections.forEach((sec,i)=>{const a=el('a','');a.setAttribute('href','#'+sec.id); const num=el('span','');num.textContent=String(i+1).padStart(2,'0');a.append(num,document.createTextNode(names[i]||sec.querySelector('h1').textContent));nav.append(a);});
+    aside.append(el('h2','','Contenido del estudio'),nav);
+    const mobile=el('details','mobile-index');mobile.append(el('summary','','Contenido del estudio'),nav.cloneNode(true));mobile.querySelector('nav').setAttribute('aria-label','Índice móvil');
+    const hero=document.getElementById('cabecera-publicacion');
+    if(!hero) return;
+    hero.removeAttribute('id');hero.id='inicio';
+    main.append(mobile,hero);
+    sections.forEach(sec=>main.append(sec));
+    // Elimina solamente la portada automática de Pandoc/R Markdown.
+    // La portada personalizada ya está dentro de main.
+    document.querySelectorAll('#header, #title-block-header, .title-block-header').forEach(block=>{
+      if (!block.contains(hero) && !main.contains(block)) block.remove();
+    });
+    // Algunas plantillas emiten el título y autor como elementos independientes.
+    Array.from(parent.children).forEach(block=>{
+      if(block.matches('h1.title, h4.author, p.author, h4.date, p.date, p.subtitle, h2.subtitle')) block.remove();
+    });
+    // MathML nativo: sin scroll interno; ajusta solo ecuaciones demasiado anchas.
+    const equations=Array.from(main.querySelectorAll('math[display="block"]'));
+    equations.forEach(math=>{
+      const p=math.closest('p'); if(p) p.classList.add('equation-parent');
+      if(math.parentElement.matches('.math.display:not(math), .equation-block')) return;
+      const wrap=el('span','equation-block');
+      math.before(wrap);wrap.append(math);
+    });
+    const fitEquations=()=>{
+      equations.forEach(math=>{
+        math.style.removeProperty('font-size');
+        const wrap=math.parentElement;
+        const cs=getComputedStyle(wrap);
+        const available=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+        const actual=math.getBoundingClientRect().width;
+        if(available>0 && actual>available){
+          math.style.fontSize=(parseFloat(getComputedStyle(math).fontSize)*available/actual*.97)+'px';
+        }
+      });
+    };
+    window.addEventListener('resize',fitEquations);
+    if(document.fonts) document.fonts.ready.then(fitEquations);
+    main.querySelectorAll('table').forEach(t=>{const wrap=el('div','table-wrap');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',t.caption?t.caption.textContent:'Tabla del estudio');t.before(wrap);wrap.append(t);});
+    main.querySelectorAll('div.figure').forEach(f=>{const img=f.querySelector('img');if(img){img.removeAttribute('width');img.removeAttribute('height');img.style.maxWidth='100%';img.style.height='auto';}});
+    main.append(el('footer','','<span>Ana Gundermann · 2026</span><a href="#inicio">Volver al inicio ↑</a>'));
+    shell.append(aside,main);parent.prepend(top,shell);document.body.classList.add('publication-ready');
+    fitEquations();
+    // Si todo el índice cabe en el área visible, no necesita scroll propio.
+    const fitIndex=()=>{
+      aside.classList.remove('index-fits');
+      if (window.innerWidth>680 && aside.scrollHeight<=aside.clientHeight+1) {
+        aside.classList.add('index-fits');
+      }
+    };
+    fitIndex();
+    window.addEventListener('resize',fitIndex);
+    if(document.fonts) document.fonts.ready.then(fitIndex);
+    const links=Array.from(nav.querySelectorAll('a'));
+    if('IntersectionObserver' in window){const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('current',a.getAttribute('href')==='#'+e.target.id))})},{rootMargin:'-10% 0px -65% 0px'});sections.forEach(sec=>obs.observe(sec));}
+    mobile.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mobile.open=false;}));
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montar);else montar();
+})();
+</script>

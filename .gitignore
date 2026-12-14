@@ -1,0 +1,13 @@
+datos/*.csv
+.Rhistory
+.RData
+.Rproj.user/
+analisis/*_files/
+analisis/estudio_meseta_termica.html
+
+*.csv
+.RData
+.Rhistory
+.Rproj.user/
+*.knit.md
+*.utf8.md
