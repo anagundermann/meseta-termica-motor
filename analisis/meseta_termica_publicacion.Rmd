@@ -11,6 +11,8 @@ output:
     fig_caption: true
     mathjax: null
     pandoc_args: ["--mathml"]
+    includes:
+      in_header: favicon-header.html
 params:
   archivo_datos: "../datos/measures_v2.csv"
 ---
